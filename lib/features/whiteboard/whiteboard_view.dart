@@ -524,7 +524,7 @@ class BoardPainter extends CustomPainter {
   final Color accent;
 
   Color _stroke(El e) {
-    final c = strokeColors['${e['stroke'] ?? 'gray'}'] ?? strokeColors['gray']!;
+    final c = strokeOf(e['stroke']);
     return dark && e['stroke'] == null || dark && e['stroke'] == 'gray'
         ? const Color(0xFFE9ECEF)
         : c;
@@ -575,7 +575,7 @@ class BoardPainter extends CustomPainter {
       final fillName = e['fill'] as String?;
       final fill = fillName == null
           ? null
-          : (Paint()..color = fillColors[fillName] ?? fillColors['yellow']!);
+          : (Paint()..color = fillOf(fillName) ?? fillColors['yellow']!);
       switch (e['type']) {
         case 'frame' when e['screen'] is Map:
           final dev = '${(e['screen'] as Map)['device'] ?? 'phone'}';
@@ -592,7 +592,7 @@ class BoardPainter extends CustomPainter {
               Paint()
                 ..color = fillName == null
                     ? surface
-                    : fillColors[fillName] ?? surface);
+                    : fillOf(fillName) ?? surface);
           canvas.drawRRect(
               r,
               Paint()
@@ -656,7 +656,7 @@ class BoardPainter extends CustomPainter {
               RRect.fromRectAndRadius(b, const Radius.circular(4)),
               Paint()
                 ..color =
-                    fillColors[fillName ?? 'yellow'] ?? fillColors['yellow']!);
+                    fillOf(fillName ?? 'yellow') ?? fillColors['yellow']!);
           _text(canvas, '${e['text'] ?? ''}', b.deflate(12),
               size: (e['fontSize'] as num?)?.toDouble() ?? 18,
               color: Colors.black87,

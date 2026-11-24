@@ -40,6 +40,21 @@ const fillColors = {
   'pink': Color(0xFFFCC2D7),
 };
 
+final _hexColor = RegExp(r'^#[0-9a-fA-F]{6}$');
+
+/// A custom colour (#rrggbb) as the web editor stores it; null for palette names.
+Color? customColor(Object? c) => c is String && _hexColor.hasMatch(c)
+    ? Color(0xFF000000 | int.parse(c.substring(1), radix: 16))
+    : null;
+
+/// The stroke colour of a palette name or custom colour (gray if unknown).
+Color strokeOf(Object? c) =>
+    customColor(c) ?? strokeColors['${c ?? 'gray'}'] ?? strokeColors['gray']!;
+
+/// The fill colour of a palette name or custom colour (null if none or unknown).
+Color? fillOf(Object? c) =>
+    c == null ? null : customColor(c) ?? fillColors['$c'];
+
 double _n(Object? v) => (v as num?)?.toDouble() ?? 0;
 
 List<Offset> pointsOf(El e) => [

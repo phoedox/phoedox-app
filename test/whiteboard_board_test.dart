@@ -71,6 +71,18 @@ void main() {
     expect(await file.exists(), isFalse);
   });
 
+  test('custom colours (#rrggbb) next to palette names', () {
+    expect(customColor('#123456'), const Color(0xFF123456));
+    expect(customColor('blue'), isNull);
+    expect(customColor('#12345'), isNull);
+    expect(strokeOf('#abcdef'), const Color(0xFFABCDEF));
+    expect(strokeOf('red'), strokeColors['red']);
+    expect(strokeOf('teal'), strokeColors['gray']);
+    expect(fillOf(null), isNull);
+    expect(fillOf('#00ff00'), const Color(0xFF00FF00));
+    expect(fillOf('yellow'), fillColors['yellow']);
+  });
+
   test('hit tests find the front-most element', () {
     final els = sorted([
       {
