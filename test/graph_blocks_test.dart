@@ -152,44 +152,19 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('graph'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('sources and layouts like the web', () {
-    final t = TreeSpec.parse(
-        'root: @router\nrelation: wired_to\nrichtung: out\ndepth: 3');
-    expect((t.root, t.relation, t.direction, t.depth),
-        ('router', 'wired_to', 'out', 3));
-    expect(() => TreeSpec.parse('relation: x'), throwsFormatException);
-    expect(RackSpec.parse('@rack-keller').rack, 'rack-keller');
-    expect(() => RackSpec.parse('Rack im Keller'), throwsFormatException);
+  test('floor plan sources like the web', () {
     final p = PlanSpec.parse('plan: eg\nroom: Küche\ndevices: nein');
     expect((p.plan, p.room, p.devices), ('eg', 'Küche', false));
-    final tree = buildTree(_e('r', 'Router', 'router'), [
-      {'entity': _e('a', 'A', 'switch'), 'parent': 'id-r'},
-      {'entity': _e('b', 'B', 'switch'), 'parent': 'id-r'},
-      {'entity': _e('c', 'C', 'device'), 'parent': 'id-b'},
-    ]);
-    final l = layoutTree(tree);
-    final b = l.boxes.firstWhere((x) => x.node.name == 'B');
-    final c = l.boxes.firstWhere((x) => x.node.name == 'C');
-    expect(b.x, c.x);
-    expect(c.y > b.y, isTrue);
-    final r = rackSlots(6, [
-      Mounted('nas', 'NAS', 2, 2),
-      Mounted('x', 'X', 3, 1),
-      Mounted('ups', 'USV', null, 1)
-    ]);
-    expect(r.unplaced.single.slug, 'ups');
-    expect(r.conflicts, {'nas', 'x'});
+    // Trees and racks come from plugins now (ADR-0087).
+    expect(blockKinds.containsKey('tree'), isFalse);
+    expect(blockKinds.containsKey('rack'), isFalse);
   });
 
-  testWidgets('tree, rack and floor plan load live data', (tester) async {
+  testWidgets('a floor plan excerpt loads live data', (tester) async {
     await tester.pumpWidget(_app(
         Column(children: [
-          blockView('tree', 'root: @router\nrelation: wired_to',
-              const BlockCtx(project: 'haus')),
-          blockView('rack', '@rack', const BlockCtx(project: 'haus')),
           blockView('floorplan', 'plan: eg\nroom: küche',
               const BlockCtx(project: 'haus')),
-          blockView('tree', '@gibtsnicht', const BlockCtx(project: 'haus')),
         ]),
         dir));
     for (var i = 0; i < 30; i++) {
@@ -197,15 +172,8 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
     }
-    expect(find.text('Fritzbox'), findsOneWidget);
-    expect(find.text('server · Gestört'), findsOneWidget);
-    expect(find.text('Rack Keller · 6 HE'), findsOneWidget);
-    expect(find.text('NAS'), findsWidgets);
-    expect(find.text('1 Gerät ohne Position'), findsOneWidget);
     expect(find.text('Küche · Erdgeschoss'), findsOneWidget);
     expect(find.widgetWithText(ActionChip, 'Herd'), findsOneWidget);
     expect(find.widgetWithText(ActionChip, 'wm'), findsNothing);
-    expect(
-        find.text('Den Eintrag „gibtsnicht“ gibt es nicht.'), findsOneWidget);
   });
 }

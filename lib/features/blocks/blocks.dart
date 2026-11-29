@@ -111,22 +111,6 @@ final Map<String, BlockKind> blockKinds = {
     paint: (canvas, r, src, style) =>
         paintAnnotated(canvas, r, Annotated.parse(src), style),
   ),
-  'tree': BlockKind(
-    view: (src, ctx) => TreeView(spec: TreeSpec.parse(src), ctx: ctx),
-    paint: (canvas, r, src, style) {
-      final t = TreeSpec.parse(src);
-      paintGraphSketch(canvas, r, t.title.isEmpty ? '@${t.root}' : t.title,
-          '@${t.root} · ${t.relation.isEmpty ? '*' : t.relation}', style);
-    },
-  ),
-  'rack': BlockKind(
-    view: (src, ctx) => RackView(spec: RackSpec.parse(src), ctx: ctx),
-    paint: (canvas, r, src, style) {
-      final t = RackSpec.parse(src);
-      paintGraphSketch(canvas, r, t.title.isEmpty ? '@${t.rack}' : t.title,
-          '@${t.rack}', style);
-    },
-  ),
   'floorplan': BlockKind(
     view: (src, ctx) => PlanView(spec: PlanSpec.parse(src), ctx: ctx),
     paint: (canvas, r, src, style) {
