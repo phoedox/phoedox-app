@@ -11,7 +11,8 @@ jobs:
         # cache: keeps the Flutter SDK and the pub packages between runs.
         with: { channel: stable, cache: true }
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
+      # Formats in place and prints what changed, so a failure shows the fix.
+      - run: dart format lib test && git diff --exit-code
       - run: flutter analyze
       - run: flutter test
   rust:
