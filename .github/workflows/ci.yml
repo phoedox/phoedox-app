@@ -8,7 +8,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
-        with: { channel: stable }
+        # cache: keeps the Flutter SDK and the pub packages between runs.
+        with: { channel: stable, cache: true }
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
