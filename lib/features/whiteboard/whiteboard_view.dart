@@ -590,9 +590,8 @@ class BoardPainter extends CustomPainter {
           canvas.drawRRect(
               r,
               Paint()
-                ..color = fillName == null
-                    ? surface
-                    : fillOf(fillName) ?? surface);
+                ..color =
+                    fillName == null ? surface : fillOf(fillName) ?? surface);
           canvas.drawRRect(
               r,
               Paint()
